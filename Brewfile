@@ -39,6 +39,7 @@ brew "postgresql@14"
 # tool — use that only if you want to delegate runs to dbt Cloud.
 
 # ---- AI dev tooling ---------------------------------------------------------
+brew "can1357/tap/omp"  # oh-my-pi coding agent
 brew "opencode"
 
 # ---- Compilers / build ------------------------------------------------------

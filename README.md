@@ -22,6 +22,7 @@ The bootstrap is idempotent — safe to re-run.
 7. Clones `~/.claude` (a separate repo) and runs its `setup-plugins.sh`.
 8. Backs up any conflicting files in `$HOME` to `~/.dotfiles-backup/<timestamp>/`.
 9. Symlinks `home/*` into `$HOME` via GNU stow.
+10. Links each agent harness's user rules file (Claude Code, omp, opencode, Gemini CLI, Codex) to `~/.agents/AGENTS.md`.
 
 ## Layout
 
@@ -36,6 +37,8 @@ The bootstrap is idempotent — safe to re-run.
 | `home/.zshenv`                    | minimal env for non-interactive shells                        |
 | `home/.gitconfig`                 | git config + gh credential helper                             |
 | `home/.config/direnv/direnvrc`    | direnv customizations (currently empty stub)                  |
+| `home/.agents/AGENTS.md`          | user-level agent rules; every harness's rules file links here |
+| `home/.agents/skills/`            | user-level skills shared across harnesses                     |
 
 ## The `claude()` router
 

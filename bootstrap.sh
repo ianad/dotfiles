@@ -134,8 +134,53 @@ backup_conflicts "$DOTFILES_DIR/home" "$HOME" "$BACKUP_DIR"
 # Drop empty backup dir to keep things tidy when nothing was moved.
 rmdir "$BACKUP_DIR" 2>/dev/null || true
 
+# Pre-create dirs other tools also write into, so stow links our files inside
+# them instead of folding the whole dir into this repo.
+mkdir -p "$HOME/.agents/skills"
 log "Stowing dotfiles into \$HOME"
 stow -d "$DOTFILES_DIR" -t "$HOME" home
 
-# ---- 10. Done ----------------------------------------------------------------
+# ---- 10. Link harness rule files --------------------------------------------
+# ~/.agents/AGENTS.md (stowed above) is the one source of user-level agent
+# rules; each harness reads its own path, so point them all at it.
+AGENT_RULES="$HOME/.agents/AGENTS.md"
+# omp keeps a separate agent dir per profile (~/.omp/profiles/<name>/agent).
+OMP_AGENT_DIRS=("$HOME/.omp/agent")
+for d in "$HOME"/.omp/profiles/*/agent; do [[ -d "$d" ]] && OMP_AGENT_DIRS+=("$d"); done
+HARNESS_RULES=(
+  "$HOME/.claude/CLAUDE.md"           # Claude Code
+  "$HOME/.config/opencode/AGENTS.md"  # opencode
+  "$HOME/.gemini/GEMINI.md"           # Gemini CLI
+  "$HOME/.codex/AGENTS.md"            # Codex
+)
+# omp: sticky RULES.md, unlike AGENTS.md, also reaches task subagents.
+for d in "${OMP_AGENT_DIRS[@]}"; do HARNESS_RULES+=("$d/RULES.md"); done
+for dest in "${HARNESS_RULES[@]}"; do
+  [[ "$(readlink "$dest" 2>/dev/null)" == "$AGENT_RULES" ]] && continue
+  if [[ -e "$dest" || -L "$dest" ]]; then
+    rel="${dest#$HOME/}"
+    mkdir -p "$BACKUP_DIR/$(dirname "$rel")"
+    mv "$dest" "$BACKUP_DIR/$rel"
+    warn "backed up $dest -> $BACKUP_DIR/$rel"
+  fi
+  mkdir -p "$(dirname "$dest")"
+  ln -s "$AGENT_RULES" "$dest"
+  log "Linked $dest -> $AGENT_RULES"
+done
+
+# omp also loads ~/.agents/AGENTS.md as user context; disable that copy so the
+# RULES.md link is the only one. Never overwrite an existing list.
+if command -v omp >/dev/null 2>&1; then
+  for d in "${OMP_AGENT_DIRS[@]}"; do
+    omp_cfg() { env -u OMP_PROFILE -u PI_PROFILE PI_CODING_AGENT_DIR="$d" omp config "$@"; }
+    omp_disabled="$(omp_cfg get disabledExtensions)"
+    if [[ "$omp_disabled" == "[]" ]]; then
+      omp_cfg set disabledExtensions '["context-file:user:AGENTS.md"]'
+    elif [[ "$omp_disabled" != *"context-file:user:AGENTS.md"* ]]; then
+      warn "$d/config.yml sets disabledExtensions; add context-file:user:AGENTS.md to it manually"
+    fi
+  done
+fi
+
+# ---- 11. Done ----------------------------------------------------------------
 log "All done. Restart your shell:  exec zsh"
