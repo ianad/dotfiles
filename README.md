@@ -33,24 +33,12 @@ The bootstrap is idempotent — safe to re-run.
 | `apt-packages.sh`                 | apt prereqs (Linux only) — minimal, just enough to run brew   |
 | `lib/detect-os.sh`                | sourced helper, sets `$OS_KIND`                               |
 | `home/`                           | stowed into `$HOME`                                           |
-| `home/.zshrc`                     | shell config (oh-my-zsh, direnv, NVM, `claude()` router)      |
+| `home/.zshrc`                     | shell config (oh-my-zsh, direnv, NVM, `code()` helper)        |
 | `home/.zshenv`                    | minimal env for non-interactive shells                        |
 | `home/.gitconfig`                 | git config + gh credential helper                             |
 | `home/.config/direnv/direnvrc`    | direnv customizations (currently empty stub)                  |
 | `home/.agents/AGENTS.md`          | user-level agent rules; every harness's rules file links here |
 | `home/.agents/skills/`            | user-level skills shared across harnesses                     |
-
-## The `claude()` router
-
-`~/.zshrc` defines a `claude()` function that reads `$CCS_PROFILE` from direnv
-and dispatches to the right `ccs` workspace. Drop a `.envrc` in any project:
-
-```bash
-echo 'export CCS_PROFILE=cognician' > .envrc
-direnv allow
-```
-
-…and `claude` in that directory automatically uses the `cognician` profile.
 
 ## Adding a tool
 

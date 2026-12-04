@@ -26,8 +26,6 @@ There is no build, lint, or test step. Shell scripts run under `set -euo pipefai
 
 **OS branching.** Always source `lib/detect-os.sh` and switch on `$OS_KIND` rather than re-detecting. Linux-only logic (apt, wslu) belongs in `apt-packages.sh`; everything cross-platform belongs in the Brewfile.
 
-**`claude()` router (`home/.zshrc`).** Shell function that reads `$CCS_PROFILE` (set by direnv via per-project `.envrc`) and dispatches `claude` to the matching `ccs` workspace. Enable a workspace per project by dropping an `.envrc` with `export CCS_PROFILE=<name>` and running `direnv allow`.
-
 **Harness-agnostic agent rules.** `home/.agents/AGENTS.md` (stowed to `~/.agents/AGENTS.md`) is the single source of user-level agent rules; `home/.agents/skills/` holds user-level skills. Bootstrap step 10 symlinks each harness's rules path (`HARNESS_RULES`) to it. omp gets it as `RULES.md` in every profile's agent dir (`~/.omp/agent`, `~/.omp/profiles/*/agent`) so task subagents see it, and bootstrap disables omp's own `~/.agents/AGENTS.md` load (`disabledExtensions: context-file:user:AGENTS.md`) per profile to avoid a duplicate. Re-run bootstrap after creating an omp profile.
 
 **External dependency.** `~/.claude` is a separate repo (`https://github.com/ianad/.claude`) cloned by bootstrap; its `setup-plugins.sh` runs automatically. The plugin manifest lives there, not here.

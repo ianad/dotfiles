@@ -4,7 +4,7 @@
 
 # ---- Load-bearing for this dotfiles repo ------------------------------------
 brew "stow"          # symlink farm — bootstrap.sh uses this to deploy ~/
-brew "direnv"        # per-directory env, drives $CCS_PROFILE -> claude() routing
+brew "direnv"        # per-directory env via .envrc (e.g. OMP_PROFILE)
 
 # ---- Core CLI ---------------------------------------------------------------
 brew "git"

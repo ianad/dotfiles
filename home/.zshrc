@@ -62,19 +62,6 @@ if grep -qi microsoft /proc/version 2>/dev/null; then
   alias ii=explorer.exe
 fi
 
-# ---- claude → ccs profile routing -------------------------------------------
-# direnv (.envrc) per project sets $CCS_PROFILE; this dispatches `claude` to
-# the right ccs workspace. With no profile set, fall back to default ccs.
-function claude() {
-  if [[ -n $CCS_PROFILE ]]; then
-    echo "Using CCS Profile: $CCS_PROFILE"
-    ccs "$CCS_PROFILE" "$@"
-  else
-    echo "No CCS Profile set, using default profile"
-    command "ccs" "$@"
-  fi
-}
-
 # ---- code() — resolve relative paths to absolute before launching VSCode ----
 function code() {
   local args=()
