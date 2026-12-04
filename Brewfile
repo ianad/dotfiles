@@ -33,7 +33,7 @@ brew "openjdk@17"
 
 # ---- Data / DB --------------------------------------------------------------
 brew "duckdb"
-brew "postgresql@14"
+brew "postgresql@17"  # @14 disabled upstream 2026-11-30
 # dbt Core is installed via `uv tool install` in bootstrap.sh, not brew.
 # The dbt-labs Homebrew tap distributes the Cloud CLI, which is a different
 # tool — use that only if you want to delegate runs to dbt Cloud.
@@ -48,5 +48,5 @@ brew "gcc"
 # ---- Cloud / deployment -----------------------------------------------------
 brew "awscli"
 brew "aws-sam-cli"
-brew "vercel-cli"
+cask "vercel"         # formerly the vercel-cli formula; cask also installs on Linux
 brew "snowflake-cli"
